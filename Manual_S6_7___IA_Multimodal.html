@@ -1,0 +1,1707 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Manual S6+7 — IA Multimodal</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+/* ── TOKENS ── */
+:root {
+  --teal:      #006C6C;
+  --teal-lt:   #E6F4F4;
+  --teal-mid:  #CCE8E8;
+  --amber:     #B07D1A;
+  --amber-lt:  #FFF8E6;
+  --purple:    #5B3DA6;
+  --purple-lt: #F0ECFA;
+  --rose:      #C0392B;
+  --rose-lt:   #FDECEA;
+  --bg:        #F7F9F9;
+  --surface:   #FFFFFF;
+  --border:    #D4E4E4;
+  --fg:        #1A2E2E;
+  --fg-mid:    #3D5555;
+  --fg-soft:   #6B8A8A;
+  --success:   #1E7E4A;
+  --tag-ins:   #1A5276;
+  --tag-ins-lt:#EAF2FB;
+  --shadow:    0 2px 8px rgba(0,108,108,.10);
+  --radius:    10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --teal:      #2BBFBF;
+    --teal-lt:   #0D2E2E;
+    --teal-mid:  #0F3A3A;
+    --amber:     #F5C842;
+    --amber-lt:  #2A2000;
+    --purple:    #A78BEE;
+    --purple-lt: #1E1535;
+    --rose:      #E74C3C;
+    --rose-lt:   #2E0D0D;
+    --bg:        #0E1A1A;
+    --surface:   #152525;
+    --border:    #1E3A3A;
+    --fg:        #E8F4F4;
+    --fg-mid:    #A8CCCC;
+    --fg-soft:   #6B9A9A;
+    --success:   #2ECC71;
+    --tag-ins:   #5DADE2;
+    --tag-ins-lt:#0D1E2E;
+    --shadow:    0 2px 8px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --teal:      #2BBFBF;
+  --teal-lt:   #0D2E2E;
+  --teal-mid:  #0F3A3A;
+  --amber:     #F5C842;
+  --amber-lt:  #2A2000;
+  --purple:    #A78BEE;
+  --purple-lt: #1E1535;
+  --rose:      #E74C3C;
+  --rose-lt:   #2E0D0D;
+  --bg:        #0E1A1A;
+  --surface:   #152525;
+  --border:    #1E3A3A;
+  --fg:        #E8F4F4;
+  --fg-mid:    #A8CCCC;
+  --fg-soft:   #6B9A9A;
+  --success:   #2ECC71;
+  --tag-ins:   #5DADE2;
+  --tag-ins-lt:#0D1E2E;
+  --shadow:    0 2px 8px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--fg);
+  background: var(--bg);
+  padding-left:  max(0px, env(safe-area-inset-left,  0px));
+  padding-right: max(0px, env(safe-area-inset-right, 0px));
+}
+
+/* HEADER */
+.site-header {
+  background: var(--teal);
+  color: #fff;
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px));
+  flex-wrap: wrap;
+}
+.header-badge {
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px; font-weight: 800;
+  letter-spacing: .06em;
+  background: rgba(255,255,255,.18);
+  border-radius: 6px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.header-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px; font-weight: 800;
+  flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.header-sena { font-size: 11px; opacity: .75; white-space: nowrap; }
+
+/* TABS */
+.tab-bar {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1; padding: 10px 16px;
+  font-size: 13px; font-weight: 600;
+  border: none; background: none; cursor: pointer;
+  color: var(--fg-soft);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px; white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+.tab-btn:hover:not(.active) { color: var(--fg-mid); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* PROGRESS */
+.progress-wrap {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 8px max(16px, env(safe-area-inset-left, 0px));
+  display: flex; align-items: center; gap: 10px;
+}
+.progress-bar-bg {
+  flex: 1; height: 6px;
+  background: var(--border);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: var(--teal);
+  border-radius: 3px; transition: width .4s ease;
+}
+.progress-label { font-size: 12px; color: var(--fg-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* STEPS INDICATOR */
+.steps-indicator { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
+.si-dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--border); color: var(--fg-soft);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .2s, color .2s;
+  border: none;
+}
+.si-dot.active  { background: var(--teal); color: #fff; }
+.si-dot.visited { background: var(--teal-mid); color: var(--teal); }
+
+/* STEPS */
+.steps-wrap { padding: 16px max(16px, env(safe-area-inset-left, 0px)); max-width: 820px; margin: 0 auto; }
+.step { display: none; }
+.step.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-teal   { border-left: 4px solid var(--teal);   background: var(--teal-lt); }
+.card-amber  { border-left: 4px solid var(--amber);  background: var(--amber-lt); }
+.card-purple { border-left: 4px solid var(--purple); background: var(--purple-lt); }
+.card-rose   { border-left: 4px solid var(--rose);   background: var(--rose-lt); }
+.card-ins    { border-left: 4px solid var(--tag-ins); background: var(--tag-ins-lt); }
+
+.step-heading {
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px; font-weight: 800;
+  color: var(--teal); margin: 0 0 4px; text-wrap: balance;
+}
+.step-sub { font-size: 13px; color: var(--fg-soft); margin: 0 0 16px; }
+
+/* TIMELINE */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before {
+  content: ''; position: absolute;
+  left: 7px; top: 6px; bottom: 6px;
+  width: 2px; background: var(--border);
+}
+.tl-item { position: relative; margin-bottom: 16px; }
+.tl-item::before {
+  content: ''; position: absolute;
+  left: -20px; top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%; background: var(--teal);
+}
+.tl-time { font-size: 11px; font-weight: 700; color: var(--teal); letter-spacing: .06em; text-transform: uppercase; }
+.tl-title { font-weight: 600; font-size: 14px; margin: 2px 0; }
+.tl-body  { font-size: 13.5px; color: var(--fg-mid); }
+
+/* PERFIL GRID */
+.perfil-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.perfil-card { border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 14px; background: var(--surface); font-size: 13px; }
+.perfil-card .picon { font-size: 22px; display: block; margin-bottom: 4px; }
+.perfil-card strong { display: block; font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.perfil-card span { color: var(--fg-mid); font-size: 12px; }
+
+/* TOOL BADGE ROW */
+.tool-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.tool-row:last-child { border-bottom: none; }
+.tool-icon { font-size: 22px; flex-shrink: 0; }
+.tool-info strong { display: block; font-size: 14px; font-weight: 600; }
+.tool-info span { color: var(--fg-mid); font-size: 13px; }
+.tool-info a { color: var(--teal); text-decoration: none; font-weight: 600; }
+
+/* PILL */
+.pill {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase;
+  border-radius: 20px; padding: 2px 9px; margin: 2px 3px 2px 0;
+}
+.pill-teal   { background: var(--teal-mid); color: var(--teal); }
+.pill-amber  { background: var(--amber-lt); color: var(--amber); }
+.pill-purple { background: var(--purple-lt); color: var(--purple); }
+
+/* TABLES */
+.tbl-wrap { overflow-x: auto; margin-bottom: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 0; }
+th { background: var(--teal); color: #fff; font-weight: 600; text-align: left; padding: 8px 12px; font-size: 12px; letter-spacing: .04em; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: var(--bg); }
+
+/* FORMS */
+label { display: block; font-size: 13px; font-weight: 600; color: var(--fg-mid); margin-bottom: 5px; }
+input[type="text"], textarea, select {
+  width: 100%; padding: 9px 12px;
+  border: 1.5px solid var(--border); border-radius: 7px;
+  font-family: inherit; font-size: 14px;
+  color: var(--fg); background: var(--surface);
+  transition: border-color .2s; margin-bottom: 12px;
+}
+input[type="text"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--teal); }
+textarea { resize: vertical; min-height: 80px; }
+.form-group { margin-bottom: 14px; }
+
+/* CHECKLIST */
+.check-list { list-style: none; padding: 0; margin: 0 0 14px; }
+.check-list li { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.check-list li:last-child { border-bottom: none; }
+.check-list input[type="checkbox"] { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; accent-color: var(--teal); cursor: pointer; }
+
+/* FLUJO BUILDER */
+.flujo-wrap { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.flujo-step-row { display: flex; align-items: center; gap: 8px; }
+.flujo-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--teal); color: #fff;
+  font-size: 13px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.flujo-arrow { text-align: center; color: var(--fg-soft); font-size: 20px; padding-left: 10px; }
+.flujo-step-row input[type="text"] { margin-bottom: 0; flex: 1; }
+
+/* NOTAS */
+.nota-box { display: flex; gap: 10px; padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin-bottom: 14px; }
+.nota-warn { background: var(--amber-lt); border-left: 3px solid var(--amber); }
+.nota-info { background: var(--teal-lt);  border-left: 3px solid var(--teal); }
+.nota-rose { background: var(--rose-lt);  border-left: 3px solid var(--rose); }
+.nota-icon { font-size: 18px; flex-shrink: 0; }
+
+/* INS TAG */
+.ins-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--tag-ins); background: var(--tag-ins-lt);
+  border-radius: 4px; padding: 2px 7px; margin-bottom: 8px;
+}
+
+/* NAV */
+.nav-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--surface); border-top: 1px solid var(--border);
+  gap: 10px; flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 20px; border-radius: 8px;
+  font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer;
+  transition: opacity .2s, transform .1s;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn-primary   { background: var(--teal); color: #fff; }
+.btn-secondary { background: var(--surface); color: var(--fg-mid); border: 1.5px solid var(--border); }
+.btn-danger    { background: var(--rose); color: #fff; }
+.btn-sm        { padding: 6px 14px; font-size: 13px; }
+
+/* SAVE STATUS */
+.save-status { font-size: 12px; color: var(--fg-soft); display: flex; align-items: center; gap: 5px; }
+.save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fg-soft); flex-shrink: 0; }
+.save-dot.saved  { background: var(--success); }
+.save-dot.saving { background: var(--amber); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: var(--surface); border-radius: 12px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,.25); }
+.modal-box h3 { margin: 0 0 10px; font-family: 'Nunito', sans-serif; }
+.modal-box p  { margin: 0 0 18px; font-size: 14px; color: var(--fg-mid); }
+.modal-btns   { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* SEPARADOR */
+.sep { height: 1px; background: var(--border); margin: 18px 0; }
+
+/* QUIZ */
+.quiz-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+.quiz-q { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 6px; }
+.quiz-opts label { display: flex; align-items: center; gap: 8px; font-weight: 400; cursor: pointer; margin-bottom: 0; padding: 6px 10px; border-radius: 6px; border: 1.5px solid var(--border); font-size: 13.5px; transition: border-color .2s, background .2s; }
+.quiz-opts label:hover { border-color: var(--teal); background: var(--teal-lt); }
+.quiz-opts input[type="radio"] { accent-color: var(--teal); flex-shrink: 0; }
+.quiz-feedback { font-size: 13px; padding: 6px 10px; border-radius: 6px; margin-top: 8px; display: none; }
+.quiz-feedback.correct { background: #E8F5E9; color: #1E7E4A; display: block; }
+.quiz-feedback.wrong   { background: var(--rose-lt); color: var(--rose); display: block; }
+
+p { margin: 0 0 10px; }
+ul, ol { margin: 0 0 12px; padding-left: 22px; }
+li { margin-bottom: 4px; }
+h2 { font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 800; margin: 0 0 10px; color: var(--fg); text-wrap: balance; }
+h3 { font-size: 15px; font-weight: 700; margin: 0 0 8px; color: var(--fg-mid); }
+strong { color: var(--fg); }
+</style>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <span class="header-badge">S6+7</span>
+    <span class="header-title">IA Multimodal: Imágenes, Voz y Presentaciones</span>
+    <span class="header-sena">SENA · 21730210 · 270 min</span>
+  </div>
+</header>
+
+<!-- TAB BAR -->
+<div class="tab-bar" role="tablist">
+  <button class="tab-btn active" role="tab" aria-selected="true"  onclick="switchTab('aprendiz')">📖 Manual del Aprendiz</button>
+  <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab('instructor')">🎓 Guía del Instructor</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     PANEL APRENDIZ
+═══════════════════════════════════ -->
+<div id="panel-aprendiz" class="panel active">
+
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="a-progress" style="width:9%"></div></div>
+    <span class="progress-label" id="a-counter">Paso 1 / 11</span>
+    <span class="save-status" id="a-save-status">
+      <span class="save-dot" id="a-save-dot"></span>
+      <span id="a-save-txt">Sin cambios</span>
+    </span>
+  </div>
+  <div class="steps-wrap" style="padding-bottom:0"><div class="steps-indicator" id="a-si"></div></div>
+
+  <div class="steps-wrap">
+
+    <!-- A1: Portada -->
+    <div class="step active" id="a-step1">
+      <div class="card card-teal" style="text-align:center;padding:28px 20px">
+        <div style="font-size:48px;margin-bottom:8px">🎨</div>
+        <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:800;color:var(--teal);margin-bottom:4px">Manual del Aprendiz</div>
+        <div style="font-size:15px;font-weight:600;color:var(--fg-mid);margin-bottom:16px">Sesión 6+7 · IA Multimodal: Imágenes, Voz y Presentaciones</div>
+        <div style="font-size:13px;color:var(--fg-soft);margin-bottom:20px">
+          Curso 21730210 · Fundamentos de IA para la Vida Académica y Productiva<br>
+          SENA · Regional Antioquia · CDMC Itagüí
+        </div>
+        <div class="sep" style="margin:16px 0"></div>
+        <div class="form-group">
+          <label>Tu nombre completo</label>
+          <input type="text" id="a-nombre" placeholder="Escribe tu nombre aquí..." oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Cuál es tu perfil?</label>
+          <select id="a-perfil" onchange="schedSave()">
+            <option value="">— Selecciona tu perfil —</option>
+            <option value="Estudiante">📚 Estudiante</option>
+            <option value="Trabajador">💼 Trabajador</option>
+            <option value="Emprendedor">🚀 Emprendedor</option>
+            <option value="Explorador">🔭 Explorador / Curioso</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha de la sesión</label>
+          <input type="text" id="a-fecha" placeholder="Ej: 22 de noviembre de 2026" oninput="schedSave()">
+        </div>
+      </div>
+      <div class="nota-box nota-info">
+        <span class="nota-icon">💡</span>
+        <span>Esta sesión <strong>no requiere instalar nada</strong>. Solo necesitas tu celular o computador y conexión a internet. Todo funciona desde el navegador.</span>
+      </div>
+    </div>
+
+    <!-- A2: ¿Qué vas a aprender? -->
+    <div class="step" id="a-step2">
+      <div class="step-heading">¿Qué vas a aprender hoy?</div>
+      <div class="step-sub">270 minutos · 4 bloques · 4 herramientas gratuitas</div>
+
+      <div class="card card-teal">
+        <h2>🎯 Objetivos de la sesión</h2>
+        <ul>
+          <li>Entender qué significa que la IA puede <strong>ver imágenes y escuchar audio</strong></li>
+          <li>Crear contenido visual con <strong>Canva IA</strong> para tu perfil específico</li>
+          <li>Generar una presentación completa con <strong>Gamma</strong> desde texto propio</li>
+          <li>Transcribir tu propia voz y convertirla en texto con <strong>Whisper</strong></li>
+          <li>Personalizar el <strong>Audio Overview</strong> de tu Notebook de la sesión anterior</li>
+          <li>Diseñar tu propio <strong>flujo de trabajo IA</strong> paso a paso</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>🧰 Las 4 herramientas de hoy</h2>
+        <div class="tool-row">
+          <span class="tool-icon">🎨</span>
+          <div class="tool-info">
+            <strong>Canva IA</strong>
+            <span>Diseño visual con texto automático e imágenes IA — <a href="https://canva.com" target="_blank">canva.com</a></span>
+          </div>
+        </div>
+        <div class="tool-row">
+          <span class="tool-icon">⚡</span>
+          <div class="tool-info">
+            <strong>Gamma</strong>
+            <span>Presentaciones completas generadas desde tu texto — <a href="https://gamma.app" target="_blank">gamma.app</a></span>
+          </div>
+        </div>
+        <div class="tool-row">
+          <span class="tool-icon">🎙</span>
+          <div class="tool-info">
+            <strong>FreeWhisper</strong>
+            <span>Transcripción de audio a texto, sin cuenta — <a href="https://freewhisper.app" target="_blank">freewhisper.app</a></span>
+          </div>
+        </div>
+        <div class="tool-row">
+          <span class="tool-icon">📓</span>
+          <div class="tool-info">
+            <strong>NotebookLM</strong>
+            <span>Ya lo usaste en S4+5 — hoy personalizas el Audio Overview — <a href="https://notebooklm.google.com" target="_blank">notebooklm.google.com</a></span>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <span class="pill pill-teal">Sin instalación</span>
+          <span class="pill pill-amber">100% gratis</span>
+          <span class="pill pill-purple">Sin código</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🗺 Recorrido de hoy</h2>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-time">Bloque 1 · 45 min</div>
+            <div class="tl-title">¿Qué puede ver y escuchar la IA?</div>
+            <div class="tl-body">Quiz de repaso + panorama de herramientas + demo del instructor</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Bloque 2 · 75 min</div>
+            <div class="tl-title">Crear contenido visual</div>
+            <div class="tl-body">Canva IA (pieza visual) + Gamma (presentación desde texto)</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Bloque 3 · 75 min</div>
+            <div class="tl-title">Voz y audio con IA</div>
+            <div class="tl-body">FreeWhisper (transcripción) + Audio Overview de tu Notebook</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">Bloque 4 · 75 min</div>
+            <div class="tl-title">Tu flujo de trabajo IA</div>
+            <div class="tl-body">Diseña tu propio flujo paso a paso + presentación al grupo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A3: Bloque 1 — Quiz -->
+    <div class="step" id="a-step3">
+      <div class="step-heading">Bloque 1 — ¿Qué puede ver y escuchar la IA?</div>
+      <div class="step-sub">45 minutos · Quiz + Panorama + Demo</div>
+
+      <div class="card card-teal">
+        <h2>🧠 Quiz de repaso S4+5</h2>
+        <p>Responde cada pregunta. El instructor lleva el marcador en pantalla.</p>
+
+        <div class="quiz-item">
+          <div class="quiz-q">1. El marco ICFR tiene 4 componentes. ¿Cuál NO es uno de ellos?</div>
+          <div class="quiz-opts">
+            <label><input type="radio" name="q1" value="a" onchange="checkQuiz('q1','a','b')"> Instrucción</label>
+            <label><input type="radio" name="q1" value="b" onchange="checkQuiz('q1','b','b')"> Intención</label>
+            <label><input type="radio" name="q1" value="c" onchange="checkQuiz('q1','c','b')"> Formato</label>
+            <label><input type="radio" name="q1" value="d" onchange="checkQuiz('q1','d','b')"> Restricción</label>
+          </div>
+          <div class="quiz-feedback" id="fb-q1"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">2. Google NotebookLM responde preguntas basándose en...</div>
+          <div class="quiz-opts">
+            <label><input type="radio" name="q2" value="a" onchange="checkQuiz('q2','a','b')"> Todo lo que hay en internet</label>
+            <label><input type="radio" name="q2" value="b" onchange="checkQuiz('q2','b','b')"> Solo los documentos que tú le subiste</label>
+            <label><input type="radio" name="q2" value="c" onchange="checkQuiz('q2','c','b')"> Lo que el instructor programó</label>
+            <label><input type="radio" name="q2" value="d" onchange="checkQuiz('q2','d','b')"> Una base de datos de SENA</label>
+          </div>
+          <div class="quiz-feedback" id="fb-q2"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">3. Una conversación "multi-turno" significa que...</div>
+          <div class="quiz-opts">
+            <label><input type="radio" name="q3" value="a" onchange="checkQuiz('q3','a','c')"> Varias personas hablan a la vez con la IA</label>
+            <label><input type="radio" name="q3" value="b" onchange="checkQuiz('q3','b','c')"> La IA responde varias veces sin que tú escribas</label>
+            <label><input type="radio" name="q3" value="c" onchange="checkQuiz('q3','c','c')"> Tú y la IA van y vienen refinando la respuesta juntos</label>
+            <label><input type="radio" name="q3" value="d" onchange="checkQuiz('q3','d','c')"> Debes pagar para usar más de un mensaje</label>
+          </div>
+          <div class="quiz-feedback" id="fb-q3"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">4. ¿Cuál es la mejor descripción de "IA multimodal"?</div>
+          <div class="quiz-opts">
+            <label><input type="radio" name="q4" value="a" onchange="checkQuiz('q4','a','b')"> Una IA que solo funciona en modo oscuro</label>
+            <label><input type="radio" name="q4" value="b" onchange="checkQuiz('q4','b','b')"> Una IA que puede procesar texto, imágenes y audio</label>
+            <label><input type="radio" name="q4" value="c" onchange="checkQuiz('q4','c','b')"> Una IA que usa varios idiomas al mismo tiempo</label>
+            <label><input type="radio" name="q4" value="d" onchange="checkQuiz('q4','d','b')"> Una IA instalada en múltiples dispositivos</label>
+          </div>
+          <div class="quiz-feedback" id="fb-q4"></div>
+        </div>
+
+        <div class="quiz-item">
+          <div class="quiz-q">5. ¿Qué herramienta permite transcribir audio a texto sin crear cuenta?</div>
+          <div class="quiz-opts">
+            <label><input type="radio" name="q5" value="a" onchange="checkQuiz('q5','a','c')"> Canva</label>
+            <label><input type="radio" name="q5" value="b" onchange="checkQuiz('q5','b','c')"> Gamma</label>
+            <label><input type="radio" name="q5" value="c" onchange="checkQuiz('q5','c','c')"> FreeWhisper</label>
+            <label><input type="radio" name="q5" value="d" onchange="checkQuiz('q5','d','c')"> NotebookLM</label>
+          </div>
+          <div class="quiz-feedback" id="fb-q5"></div>
+        </div>
+
+        <div style="margin-top:10px">
+          <span id="quiz-score" style="font-size:13px;color:var(--fg-soft)">Responde para ver tu puntaje</span>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>📸 Demo del instructor — IA que ve imágenes</h2>
+        <p>El instructor subirá una foto real a ChatGPT Vision o Gemini y pedirá un análisis. Mientras ves la demo, responde:</p>
+        <div class="form-group">
+          <label>¿Qué te sorprendió de lo que la IA vio en la imagen?</label>
+          <textarea id="a-demo-sorpresa" rows="3" oninput="schedSave()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>¿Para qué usarías tú esta capacidad en tu vida o trabajo?</label>
+          <input type="text" id="a-demo-uso" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>📸 ¿Qué foto de tu celular quieres que la IA analice en la práctica?</label>
+          <input type="text" id="a-foto-desc" placeholder="Ej: Una foto de un producto de mi negocio / una imagen de mis apuntes..." oninput="schedSave()">
+        </div>
+      </div>
+    </div>
+
+    <!-- A4: Bloque 2 Parte A — Canva -->
+    <div class="step" id="a-step4">
+      <div class="step-heading">Bloque 2 — Parte A: Canva IA</div>
+      <div class="step-sub">40 minutos · Diseño visual con inteligencia artificial</div>
+
+      <div class="card card-teal">
+        <h2>🎨 ¿Qué vas a hacer en Canva?</h2>
+        <div class="tbl-wrap">
+          <table>
+            <tr><th>Perfil</th><th>Tu tarea</th></tr>
+            <tr><td>📚 Estudiante</td><td>Portada o infografía para un trabajo académico</td></tr>
+            <tr><td>💼 Trabajador</td><td>Plantilla para informe o presentación interna</td></tr>
+            <tr><td>🚀 Emprendedor</td><td>Post de redes sociales para tu negocio o idea</td></tr>
+            <tr><td>🔭 Explorador</td><td>Afiche visual de un tema que te apasione</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>📋 Paso a paso en Canva</h2>
+        <ul class="check-list">
+          <li><input type="checkbox" onchange="schedSave()"> <span>Entra a <strong>canva.com</strong> (con cuenta Google o crea una gratis)</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Haz clic en <strong>"Crear un diseño"</strong> y elige el formato que necesitas</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Busca <strong>"Magic Write"</strong> en las aplicaciones o en el panel izquierdo</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Escribe qué quieres que diga tu pieza — Canva genera el texto automáticamente</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Prueba <strong>"Texto a imagen"</strong> para generar una imagen con IA dentro del diseño</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Ajusta colores, fuentes o layout según tu gusto</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Descarga o guarda tu diseño</span></li>
+        </ul>
+      </div>
+
+      <div class="card card-purple">
+        <h2>✍️ Documenta tu experiencia en Canva</h2>
+        <div class="form-group">
+          <label>¿Qué tipo de diseño creaste?</label>
+          <input type="text" id="a-canva-tipo" placeholder="Ej: Infografía, Post de Instagram, Portada..." oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Qué texto le pediste a Magic Write que generara?</label>
+          <textarea id="a-canva-magicwrite" rows="3" oninput="schedSave()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>¿Usaste generación de imágenes IA en Canva? ¿Qué pediste?</label>
+          <input type="text" id="a-canva-imagen" placeholder="Ej: Sí, pedí una imagen de..." oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Cuánto tiempo te habría tomado hacer este diseño sin IA?</label>
+          <select id="a-canva-tiempo" onchange="schedSave()">
+            <option value="">— Selecciona —</option>
+            <option>Menos de 30 minutos</option>
+            <option>30 minutos – 1 hora</option>
+            <option>Más de 1 hora</option>
+            <option>No sabría cómo hacerlo sin IA</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- A5: Bloque 2 Parte B — Gamma -->
+    <div class="step" id="a-step5">
+      <div class="step-heading">Bloque 2 — Parte B: Gamma</div>
+      <div class="step-sub">35 minutos · Presentaciones desde tu texto en segundos</div>
+
+      <div class="card card-teal">
+        <h2>⚡ ¿Cómo funciona Gamma?</h2>
+        <p>Gamma convierte texto en una presentación visual completa automáticamente. No necesitas saber diseño. Solo pegas tu texto y Gamma hace el resto.</p>
+        <div class="nota-box nota-info" style="margin-top:8px">
+          <span class="nota-icon">💡</span>
+          <span>El mejor texto para darle a Gamma es el <strong>resumen que generó tu NotebookLM en S4+5</strong>. ¡Ya lo tienes listo!</span>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>📋 Paso a paso en Gamma</h2>
+        <ul class="check-list">
+          <li><input type="checkbox" onchange="schedSave()"> <span>Entra a <strong>gamma.app</strong> y crea cuenta gratis (con Google)</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Haz clic en <strong>"Crear nuevo"</strong> → elige <strong>"Pegar texto"</strong> o "Generar desde texto"</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Pega el resumen de tu NotebookLM (copia desde la sesión anterior)</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Elige un tema visual y haz clic en <strong>"Generar"</strong></span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Espera 20-40 segundos — aparece la presentación completa</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Revisa los slides — edita al menos uno para personalizarlo</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Comparte el enlace o descarga como PDF</span></li>
+        </ul>
+      </div>
+
+      <div class="card card-purple">
+        <h2>✍️ Documenta tu experiencia en Gamma</h2>
+        <div class="form-group">
+          <label>¿Sobre qué tema generaste la presentación?</label>
+          <input type="text" id="a-gamma-tema" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Cuántos slides generó Gamma automáticamente?</label>
+          <input type="text" id="a-gamma-slides" placeholder="Ej: 8 slides" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Qué cambios le hiciste a la presentación?</label>
+          <textarea id="a-gamma-cambios" rows="3" oninput="schedSave()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Comparativa: ¿Canva, Gamma o PowerPoint manual? ¿Cuándo usarías cada uno?</label>
+          <textarea id="a-gamma-comparativa" rows="3" placeholder="Ej: Canva para piezas sueltas, Gamma para presentaciones rápidas..." oninput="schedSave()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- A6: Bloque 3 Parte A — FreeWhisper -->
+    <div class="step" id="a-step6">
+      <div class="step-heading">Bloque 3 — Parte A: FreeWhisper</div>
+      <div class="step-sub">35 minutos · Tu voz convertida en texto</div>
+
+      <div class="card card-teal">
+        <h2>🎙 ¿Qué es FreeWhisper?</h2>
+        <p>Es una herramienta gratuita basada en la tecnología Whisper de OpenAI. Puedes subir cualquier archivo de audio y te devuelve el texto completo en segundos.</p>
+        <div class="tbl-wrap">
+          <table>
+            <tr><th>Perfil</th><th>Qué vas a grabar (1 minuto)</th></tr>
+            <tr><td>📚 Estudiante</td><td>Explica con tus palabras un tema que estás estudiando</td></tr>
+            <tr><td>💼 Trabajador</td><td>Describe una tarea pendiente o situación de tu trabajo</td></tr>
+            <tr><td>🚀 Emprendedor</td><td>Presenta tu idea de negocio en 60 segundos</td></tr>
+            <tr><td>🔭 Explorador</td><td>Habla de algo que te apasiona o te interesa aprender</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>📋 Paso a paso</h2>
+        <ul class="check-list">
+          <li><input type="checkbox" onchange="schedSave()"> <span>Graba <strong>1 minuto de audio</strong> con la grabadora de tu celular o computador</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Entra a <strong>freewhisper.app</strong> desde el navegador</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Sube el archivo de audio (arrastra o haz clic en "Subir")</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Espera la transcripción (normalmente menos de 30 segundos)</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Copia el texto resultante</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Pega el texto en tu LLM favorito y pide: <em>"Resume este texto en 3 puntos clave"</em></span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Copia el resumen que generó la IA</span></li>
+        </ul>
+      </div>
+
+      <div class="card card-purple">
+        <h2>✍️ Documenta tu experiencia</h2>
+        <div class="form-group">
+          <label>¿De qué hablaste en tu grabación de 1 minuto?</label>
+          <input type="text" id="a-whisper-tema" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Qué tal fue la transcripción? ¿Hubo errores?</label>
+          <select id="a-whisper-calidad" onchange="schedSave()">
+            <option value="">— Selecciona —</option>
+            <option>Perfecta, no hubo errores</option>
+            <option>Muy buena, pocos errores menores</option>
+            <option>Buena, algunos errores pero entendible</option>
+            <option>Regular, varios errores</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pega aquí el resumen que generó la IA de tu transcripción:</label>
+          <textarea id="a-whisper-resumen" rows="4" oninput="schedSave()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>¿En qué situación de tu vida usarías la transcripción regularmente?</label>
+          <input type="text" id="a-whisper-uso" oninput="schedSave()"></div>
+      </div>
+    </div>
+
+    <!-- A7: Bloque 3 Parte B — Audio Overview -->
+    <div class="step" id="a-step7">
+      <div class="step-heading">Bloque 3 — Parte B: Audio Overview</div>
+      <div class="step-sub">40 minutos · Personaliza el podcast de tu Notebook</div>
+
+      <div class="card card-teal">
+        <h2>📓 Regresa a tu Notebook de S4+5</h2>
+        <p>Ya tienes un Notebook creado en NotebookLM con tus documentos. Hoy vamos a generar un <strong>Audio Overview personalizado</strong> — un podcast en formato conversacional generado por IA a partir de tu propio contenido.</p>
+        <div class="nota-box nota-info">
+          <span class="nota-icon">🗣</span>
+          <span>Antes de hacer clic en "Audio Overview", escribe en el chat del Notebook: <strong>"Genera el Audio Overview en español, con tono conversacional y para una audiencia sin conocimientos técnicos"</strong></span>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>📋 Paso a paso</h2>
+        <ul class="check-list">
+          <li><input type="checkbox" onchange="schedSave()"> <span>Entra a <strong>notebooklm.google.com</strong> y abre tu Notebook de S4+5</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Escribe en el chat la instrucción de tono (ver arriba)</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Haz clic en <strong>"Audio Overview"</strong> en el panel derecho</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Espera 1-3 minutos mientras se genera</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Escucha al menos <strong>3-4 minutos</strong> del podcast generado</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Genera una segunda versión con tono diferente (formal o juvenil)</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span>Compara ambas versiones: ¿cuál te parece mejor?</span></li>
+        </ul>
+      </div>
+
+      <div class="card card-purple">
+        <h2>✍️ Reflexión sobre el Audio Overview</h2>
+        <div class="form-group">
+          <label>¿Sobre qué tema fue tu podcast generado?</label>
+          <input type="text" id="a-audio-tema" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Qué tan fiel fue el contenido al documento original?</label>
+          <select id="a-audio-fidelidad" onchange="schedSave()">
+            <option value="">— Selecciona —</option>
+            <option>Muy fiel, respetó todo el contenido</option>
+            <option>Bastante fiel, con algunos cambios menores</option>
+            <option>Parcialmente fiel, cambió algunas cosas</option>
+            <option>Poco fiel, se alejó del documento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>¿Cuál versión de tono te gustó más y por qué?</label>
+          <textarea id="a-audio-tono" rows="3" oninput="schedSave()"></textarea>
+        </div>
+      </div>
+
+      <div class="card card-rose">
+        <h2>⚖️ Uso ético del audio generado por IA</h2>
+        <p>Ahora que sabes que la IA puede generar audio que suena humano, reflexiona:</p>
+        <div class="form-group">
+          <label>¿Qué usos de audio IA te parecen aceptables?</label>
+          <textarea id="a-etica-si" rows="3" placeholder="Ej: Generar narraciones para mis propios videos educativos..." oninput="schedSave()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>¿Qué usos te parecen problemáticos o inaceptables?</label>
+          <textarea id="a-etica-no" rows="3" placeholder="Ej: Hacer pasar una voz IA como real sin avisarle al oyente..." oninput="schedSave()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- A8: Bloque 4 — Flujo de trabajo -->
+    <div class="step" id="a-step8">
+      <div class="step-heading">Bloque 4 — Tu flujo de trabajo IA</div>
+      <div class="step-sub">75 minutos · Encadena herramientas para un resultado mayor</div>
+
+      <div class="card card-teal">
+        <h2>🔗 ¿Qué es un flujo de trabajo IA?</h2>
+        <p>Es usar varias herramientas IA <strong>en secuencia</strong>, donde el resultado de una se convierte en la entrada de la siguiente. No necesitas programar — solo saber qué pedirle a cada herramienta.</p>
+        <p><strong>Ejemplo del instructor:</strong></p>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:13.5px;margin-top:4px">
+          🗣 <strong>Grabar idea en voz</strong> →
+          🎙 <strong>FreeWhisper</strong> transcribe →
+          🤖 <strong>ChatGPT / Claude</strong> organiza el texto →
+          ⚡ <strong>Gamma</strong> crea la presentación
+        </div>
+        <p style="margin-top:10px;font-size:13px;color:var(--fg-soft)">Resultado: una presentación profesional empezando solo desde tu voz, en menos de 10 minutos.</p>
+      </div>
+
+      <div class="card card-amber">
+        <h2>🗺 Diseña tu propio flujo</h2>
+        <p>Piensa en una tarea recurrente de tu vida o trabajo. ¿Cómo la resolverías con herramientas IA encadenadas?</p>
+        <div class="form-group">
+          <label>¿Cuál es la tarea o problema que quieres resolver?</label>
+          <input type="text" id="a-flujo-problema" placeholder="Ej: Crear contenido para mis redes sociales cada semana..." oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Cuál es el resultado final que quieres obtener?</label>
+          <input type="text" id="a-flujo-resultado" placeholder="Ej: 3 posts listos para publicar..." oninput="schedSave()">
+        </div>
+        <p style="margin-top:4px;font-size:13px;font-weight:600">Ahora define los pasos de tu flujo:</p>
+        <div class="flujo-wrap" id="flujo-steps">
+          <div class="flujo-step-row">
+            <div class="flujo-num">1</div>
+            <input type="text" id="a-f1" placeholder="¿Qué entra? ¿Qué herramienta usas? ¿Qué hace?" oninput="schedSave()">
+          </div>
+          <div class="flujo-arrow">↓</div>
+          <div class="flujo-step-row">
+            <div class="flujo-num">2</div>
+            <input type="text" id="a-f2" placeholder="Siguiente paso..." oninput="schedSave()">
+          </div>
+          <div class="flujo-arrow">↓</div>
+          <div class="flujo-step-row">
+            <div class="flujo-num">3</div>
+            <input type="text" id="a-f3" placeholder="Siguiente paso..." oninput="schedSave()">
+          </div>
+          <div class="flujo-arrow">↓</div>
+          <div class="flujo-step-row">
+            <div class="flujo-num">4</div>
+            <input type="text" id="a-f4" placeholder="Resultado final..." oninput="schedSave()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <h2>🗣 Preparación para tu presentación (2 min)</h2>
+        <p>Vas a compartir tu flujo con el grupo en 2 minutos. Prepara qué vas a decir:</p>
+        <div class="form-group">
+          <label>¿Cuál es el problema que resuelve tu flujo?</label>
+          <input type="text" id="a-pres-problema" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Cuánto tiempo ahorrarías si lo usaras regularmente?</label>
+          <input type="text" id="a-pres-tiempo" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>¿Qué sugerencia del grupo recibiste para mejorar tu flujo?</label>
+          <textarea id="a-pres-feedback" rows="3" oninput="schedSave()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- A9: Entregables y cierre -->
+    <div class="step" id="a-step9">
+      <div class="step-heading">Mis entregables de hoy</div>
+      <div class="step-sub">Verifica que completaste todo</div>
+
+      <div class="card card-teal">
+        <h2>📦 Lista de entregables</h2>
+        <ul class="check-list">
+          <li><input type="checkbox" onchange="schedSave()"> <span><strong>Pieza visual en Canva</strong> — guardada o descargada</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span><strong>Presentación en Gamma</strong> — enlace copiado o PDF descargado</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span><strong>Transcripción + resumen</strong> — pegado en el Paso 6 de este manual</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span><strong>Audio Overview</strong> — generado y personalizado en NotebookLM</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span><strong>Flujo de trabajo</strong> — diseñado y presentado al grupo</span></li>
+          <li><input type="checkbox" onchange="schedSave()"> <span><strong>Este manual</strong> — completado con todas las reflexiones</span></li>
+        </ul>
+      </div>
+
+      <div class="card card-amber">
+        <h2>🔗 Guarda tus enlaces</h2>
+        <div class="form-group">
+          <label>Enlace a tu presentación en Gamma:</label>
+          <input type="text" id="a-link-gamma" placeholder="https://gamma.app/..." oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>Nombre del diseño que creaste en Canva:</label>
+          <input type="text" id="a-link-canva" oninput="schedSave()">
+        </div>
+      </div>
+
+      <div class="card card-purple">
+        <h2>🗺 Mis próximos 3 pasos</h2>
+        <div class="form-group">
+          <label>Esta semana voy a usar IA para...</label>
+          <input type="text" id="a-next1" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>Este mes quiero explorar...</label>
+          <input type="text" id="a-next2" oninput="schedSave()">
+        </div>
+        <div class="form-group">
+          <label>A largo plazo, mi meta con la IA es...</label>
+          <input type="text" id="a-next3" oninput="schedSave()">
+        </div>
+      </div>
+    </div>
+
+    <!-- A10: Evaluación sesión -->
+    <div class="step" id="a-step10">
+      <div class="step-heading">¿Cómo te fue hoy?</div>
+      <div class="step-sub">Reflexión final y evaluación de la sesión</div>
+
+      <div class="card card-teal">
+        <h2>⭐ Lo mejor de la sesión</h2>
+        <div class="form-group">
+          <label>¿Cuál fue la herramienta que más te impresionó y por qué?</label>
+          <textarea id="a-mejor-herramienta" rows="3" oninput="schedSave()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>¿Qué fue lo más difícil o confuso de la sesión?</label>
+          <textarea id="a-dificil" rows="3" oninput="schedSave()"></textarea>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2>🧠 Autoevaluación</h2>
+        <p>Califica tu nivel de confianza con cada herramienta (1 = muy inseguro, 5 = muy seguro):</p>
+        <div class="form-group">
+          <label>🎨 Canva IA:</label>
+          <select id="a-conf-canva" onchange="schedSave()">
+            <option value="">—</option>
+            <option>1 — Necesito más práctica</option>
+            <option>2 — Entendí lo básico</option>
+            <option>3 — Puedo usarlo solo/a</option>
+            <option>4 — Me siento seguro/a</option>
+            <option>5 — Podría enseñarle a otros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>⚡ Gamma:</label>
+          <select id="a-conf-gamma" onchange="schedSave()">
+            <option value="">—</option>
+            <option>1 — Necesito más práctica</option>
+            <option>2 — Entendí lo básico</option>
+            <option>3 — Puedo usarlo solo/a</option>
+            <option>4 — Me siento seguro/a</option>
+            <option>5 — Podría enseñarle a otros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>🎙 FreeWhisper:</label>
+          <select id="a-conf-whisper" onchange="schedSave()">
+            <option value="">—</option>
+            <option>1 — Necesito más práctica</option>
+            <option>2 — Entendí lo básico</option>
+            <option>3 — Puedo usarlo solo/a</option>
+            <option>4 — Me siento seguro/a</option>
+            <option>5 — Podría enseñarle a otros</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Un comentario o sugerencia para el instructor:</label>
+          <textarea id="a-comentario" rows="3" oninput="schedSave()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- A11: Descarga -->
+    <div class="step" id="a-step11">
+      <div class="card card-teal" style="text-align:center;padding:28px">
+        <div style="font-size:52px;margin-bottom:8px">🏅</div>
+        <div id="a-nombre-final" style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;color:var(--teal);margin-bottom:4px"></div>
+        <div style="font-size:14px;color:var(--fg-mid);margin-bottom:20px">
+          completó la Sesión 6+7 · IA Multimodal<br>
+          Curso 21730210 · Fundamentos de IA
+        </div>
+        <button class="btn btn-primary" onclick="generarPDF_A()">⬇️ Descargar mi manual como PDF</button>
+      </div>
+      <div class="card">
+        <h2>🚀 Próxima sesión: Miniproyecto (S8)</h2>
+        <p>En la última sesión vas a integrar todo lo aprendido en un proyecto personal con IA. Empieza a pensar:</p>
+        <ul>
+          <li>¿Qué problema real de tu vida quieres resolver con IA?</li>
+          <li>¿Qué herramientas de las que viste en el curso usarías?</li>
+          <li>¿A quién más le serviría tu solución?</li>
+        </ul>
+        <div class="form-group" style="margin-top:12px">
+          <label>Mi idea preliminar para el miniproyecto:</label>
+          <textarea id="a-mini-idea" rows="3" oninput="schedSave()"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /steps aprendiz -->
+
+  <div class="nav-bar">
+    <button class="btn btn-secondary" id="a-btnPrev" onclick="changeStep('a',-1)" disabled>← Anterior</button>
+    <button class="btn btn-secondary btn-sm" onclick="openResetModal('a')">🔄 Reiniciar</button>
+    <button class="btn btn-primary"   id="a-btnNext" onclick="changeStep('a',1)">Siguiente →</button>
+  </div>
+</div><!-- /panel-aprendiz -->
+
+
+<!-- ═══════════════════════════════════
+     PANEL INSTRUCTOR
+═══════════════════════════════════ -->
+<div id="panel-instructor" class="panel">
+
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="i-progress" style="width:11%"></div></div>
+    <span class="progress-label" id="i-counter">Paso 1 / 9</span>
+    <span class="save-status" id="i-save-status">
+      <span class="save-dot" id="i-save-dot"></span>
+      <span id="i-save-txt">Sin cambios</span>
+    </span>
+  </div>
+  <div class="steps-wrap" style="padding-bottom:0"><div class="steps-indicator" id="i-si"></div></div>
+
+  <div class="steps-wrap">
+
+    <!-- I1: Portada instructor -->
+    <div class="step active" id="i-step1">
+      <div class="card card-ins" style="text-align:center;padding:28px">
+        <div style="font-size:48px;margin-bottom:8px">🎓</div>
+        <div style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:800;color:var(--tag-ins);margin-bottom:4px">Guía del Instructor</div>
+        <div style="font-size:15px;font-weight:600;color:var(--fg-mid);margin-bottom:12px">Sesión 6+7 · IA Multimodal · 270 minutos</div>
+        <div style="font-size:13px;color:var(--fg-soft)">Curso 21730210 · SENA · Regional Antioquia · CDMC Itagüí</div>
+      </div>
+      <div class="card card-teal">
+        <h2>🎯 Objetivos de la sesión</h2>
+        <ul>
+          <li>El aprendiz experimenta la IA multimodal de forma práctica y tangible</li>
+          <li>Cada perfil crea al menos una pieza visual real con Canva IA</li>
+          <li>Cada aprendiz genera una presentación completa con Gamma desde texto propio</li>
+          <li>Todos transcriben su propia voz y la procesan con IA</li>
+          <li>Cada aprendiz diseña un flujo de trabajo personalizado sin código</li>
+        </ul>
+      </div>
+      <div class="nota-box nota-warn">
+        <span class="nota-icon">⚠️</span>
+        <span><strong>Recuerda:</strong> la audiencia incluye personas sin ningún conocimiento de programación. Ninguna actividad debe involucrar código, instalaciones o conceptos técnicos avanzados.</span>
+      </div>
+      <div class="form-group">
+        <label>📝 Notas previas del instructor</label>
+        <textarea id="i-notas-prev" rows="4" placeholder="Número de aprendices, perfiles del grupo, particularidades a tener en cuenta..." oninput="schedSave_I()"></textarea>
+      </div>
+    </div>
+
+    <!-- I2: Preparación -->
+    <div class="step" id="i-step2">
+      <div class="ins-tag">🛠 Preparación</div>
+      <div class="step-heading">Antes de la sesión — 24 horas antes</div>
+      <div class="card card-ins">
+        <ul class="check-list">
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Tienes cuenta en <strong>Canva</strong>, <strong>Gamma</strong> y <strong>NotebookLM</strong> activas y probadas</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Preparaste una <strong>foto real</strong> para la demo de IA que ve imágenes (Bloque 1)</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Tienes un <strong>Notebook demo en NotebookLM</strong> con 2-3 fuentes ya cargadas</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Probaste <strong>freewhisper.app</strong> con un audio de prueba</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Tienes un <strong>texto de ejemplo</strong> listo para la demo de Gamma (puede ser el resumen de tu Notebook)</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Tienes proyector o pantalla compartida disponible y probada</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Enviaste el enlace al Manual del Aprendiz con anticipación</span></li>
+        </ul>
+      </div>
+      <div class="card card-amber">
+        <h2>📸 Foto para la demo del Bloque 1</h2>
+        <p>Escoge una foto que sea visualmente interesante y que el grupo pueda relacionar con su contexto. Algunas ideas:</p>
+        <ul>
+          <li>Una foto de las instalaciones del SENA o del salón</li>
+          <li>Una imagen de un producto o proceso relacionado con el perfil del grupo</li>
+          <li>Una foto de un texto escrito a mano (para mostrar extracción de texto)</li>
+          <li>Una imagen con un problema o situación para que la IA sugiera soluciones</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- I3: Bloque 1 -->
+    <div class="step" id="i-step3">
+      <div class="ins-tag">⏱ Bloque 1 · 45 min</div>
+      <div class="step-heading">¿Qué puede ver y escuchar la IA?</div>
+      <div class="card card-ins">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-time">0:00 – 0:15 · 15 min</div>
+            <div class="tl-title">Quiz de repaso S4+5</div>
+            <div class="tl-body">Los aprendices responden en su manual. El instructor lleva el marcador en pantalla — puede usar una tabla en la pizarra. <strong>No es calificado</strong>, es para activar la memoria. Celebra las respuestas correctas con el grupo.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:15 – 0:25 · 10 min</div>
+            <div class="tl-title">Panorama de herramientas</div>
+            <div class="tl-body">Muestra en pantalla las 4 herramientas del día. Para cada una: nombre + URL + qué hace en una frase. Nada técnico. El objetivo es que el aprendiz sepa "qué herramienta sirve para qué".</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:25 – 0:45 · 20 min</div>
+            <div class="tl-title">Demo sorpresa — IA que ve imágenes</div>
+            <div class="tl-body">Sube tu foto a ChatGPT Vision o Gemini. Pide: "Describe esta imagen en detalle y sugiere 3 formas de mejorarla". El silencio del grupo al ver la respuesta es el mejor momento de la sesión. Luego pide voluntarios para analizar <strong>una foto de su celular</strong>.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-teal">
+        <h2>💡 Cómo manejar el quiz</h2>
+        <p>Respuestas correctas: Q1=Intención, Q2=Solo los documentos, Q3=Van y vienen refinando, Q4=Texto imágenes y audio, Q5=FreeWhisper.</p>
+        <p>Si alguien responde mal, pregunta al grupo: "¿Alguien recuerda por qué no es esa?" — evita dar la respuesta directo.</p>
+      </div>
+      <div class="form-group">
+        <label>📝 Observaciones del Bloque 1</label>
+        <textarea id="i-obs1" rows="3" oninput="schedSave_I()"></textarea>
+      </div>
+    </div>
+
+    <!-- I4: Bloque 2 -->
+    <div class="step" id="i-step4">
+      <div class="ins-tag">⏱ Bloque 2 · 75 min</div>
+      <div class="step-heading">Crear contenido visual</div>
+      <div class="card card-ins">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-time">0:00 – 0:10 · 10 min</div>
+            <div class="tl-title">Demo de Canva IA</div>
+            <div class="tl-body">Proyecta tu pantalla. Entra a Canva, crea un diseño en vivo, usa Magic Write, genera una imagen IA. El objetivo es que el aprendiz vea el flujo completo antes de intentarlo.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:10 – 0:40 · 30 min</div>
+            <div class="tl-title">Práctica Canva — cada perfil crea su pieza</div>
+            <div class="tl-body">Circula por el salón. Ayuda con el acceso a la cuenta (quien no tenga puede crear con Google en 1 min). Pregunta: "¿Para qué usarías esto en tu vida real?" mientras trabajan.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:40 – 0:50 · 10 min</div>
+            <div class="tl-title">Demo de Gamma</div>
+            <div class="tl-body">Proyecta gamma.app. Pega el resumen de tu Notebook demo. Haz clic en generar y espera — deja que el grupo vea la presentación aparecer en tiempo real. Es el momento WOW de este bloque.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:50 – 1:15 · 25 min</div>
+            <div class="tl-title">Práctica Gamma + reflexión comparativa</div>
+            <div class="tl-body">Cada aprendiz genera su propia presentación desde su resumen de NotebookLM. Cierre del bloque: debate abierto "¿Canva, Gamma o PowerPoint?" — no hay respuesta correcta, depende del uso.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-amber">
+        <h2>🆘 Problemas comunes — Bloque 2</h2>
+        <div class="tbl-wrap">
+          <table>
+            <tr><th>Problema</th><th>Solución</th></tr>
+            <tr><td>Canva pide pago para función IA</td><td>Usar el plan gratuito — Magic Write básico está disponible. Si no, usar la plantilla y solo cambiar el texto manualmente.</td></tr>
+            <tr><td>No tiene resumen de NotebookLM de S4+5</td><td>Puede pegar cualquier texto propio (apuntes, descripción de su trabajo, párrafo de un artículo)</td></tr>
+            <tr><td>Gamma genera en inglés</td><td>Pegar el texto en español y agregar al inicio: "Todo el contenido debe estar en español"</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>📝 Observaciones del Bloque 2</label>
+        <textarea id="i-obs2" rows="3" oninput="schedSave_I()"></textarea>
+      </div>
+    </div>
+
+    <!-- I5: Bloque 3 -->
+    <div class="step" id="i-step5">
+      <div class="ins-tag">⏱ Bloque 3 · 75 min</div>
+      <div class="step-heading">Voz y audio con IA</div>
+      <div class="card card-ins">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-time">0:00 – 0:10 · 10 min</div>
+            <div class="tl-title">Demo de FreeWhisper</div>
+            <div class="tl-body">Proyecta freewhisper.app. Graba 30 segundos de audio en vivo, súbelo, muestra la transcripción. Luego pega el texto en el LLM y pide el resumen. El grupo ve todo en tiempo real.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:10 – 0:35 · 25 min</div>
+            <div class="tl-title">Práctica FreeWhisper</div>
+            <div class="tl-body">Cada aprendiz graba su minuto de audio y sigue el checklist del manual. Ayuda a quienes no saben cómo acceder a la grabadora de su celular (es una app nativa en todos los teléfonos).</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:35 – 0:50 · 15 min</div>
+            <div class="tl-title">Audio Overview de NotebookLM</div>
+            <div class="tl-body">Los aprendices abren su Notebook de S4+5 y generan el Audio Overview con instrucción en español. El instructor circula y ayuda. Recuerda: puede tardar hasta 3 min en generarse.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:50 – 1:15 · 25 min</div>
+            <div class="tl-title">Comparación de tonos + reflexión ética</div>
+            <div class="tl-body">Algunos voluntarios comparten su Audio Overview con el grupo. Cierre del bloque: debate ético guiado — qué está bien, qué no. <strong>No hay respuesta única</strong>; el objetivo es que piensen.</div>
+          </div>
+        </div>
+      </div>
+      <div class="card card-amber">
+        <h2>🆘 Problemas comunes — Bloque 3</h2>
+        <div class="tbl-wrap">
+          <table>
+            <tr><th>Problema</th><th>Solución</th></tr>
+            <tr><td>No saben cómo grabar audio en el celular</td><td>Buscar "Grabadora de voz" o "Voice Recorder" en el celular — es una app preinstalada en todos</td></tr>
+            <tr><td>FreeWhisper no reconoce el archivo</td><td>Asegurarse de que sea .mp3, .m4a o .wav. Los celulares suelen guardar en .m4a que funciona bien.</td></tr>
+            <tr><td>Audio Overview en inglés</td><td>Escribir antes en el chat del Notebook: "Genera el audio en español" y luego hacer clic en Audio Overview</td></tr>
+            <tr><td>No tienen Notebook de S4+5</td><td>Crear uno nuevo rápido con 2 textos pegados manualmente y generar el Audio Overview de eso</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>📝 Observaciones del Bloque 3</label>
+        <textarea id="i-obs3" rows="3" oninput="schedSave_I()"></textarea>
+      </div>
+    </div>
+
+    <!-- I6: Bloque 4 -->
+    <div class="step" id="i-step6">
+      <div class="ins-tag">⏱ Bloque 4 · 75 min</div>
+      <div class="step-heading">Flujo de trabajo IA sin código</div>
+      <div class="card card-ins">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-time">0:00 – 0:15 · 15 min</div>
+            <div class="tl-title">Demo del flujo completo</div>
+            <div class="tl-body">En pantalla, ejecuta el flujo de ejemplo: grabar voz → FreeWhisper → LLM organiza → Gamma presenta. Muestra todo en tiempo real. El grupo ve que en 10 minutos se obtiene una presentación partiendo solo de tu voz.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:15 – 0:50 · 35 min</div>
+            <div class="tl-title">Diseño del flujo personal en el manual</div>
+            <div class="tl-body">Cada aprendiz diseña su flujo en el Paso 8 del manual. Circula y haz preguntas orientadoras: "¿Qué problema tienes que se repite?", "¿Qué herramienta de las de hoy encajaría ahí?". Si alguien se bloquea, sugiere empezar desde el resultado que quiere y trabajar hacia atrás.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">0:50 – 1:15 · 25 min</div>
+            <div class="tl-title">Presentaciones rápidas</div>
+            <div class="tl-body">Cada aprendiz tiene 2 minutos para compartir su flujo. El grupo puede hacer una sugerencia de mejora. El instructor modera y destaca los flujos más creativos o útiles.</div>
+          </div>
+        </div>
+      </div>
+      <div class="nota-box nota-info">
+        <span class="nota-icon">💡</span>
+        <span>Frase de cierre del bloque: <em>"El superpoder no es programar — es saber qué pedirle a cada herramienta y en qué orden."</em></span>
+      </div>
+      <div class="form-group">
+        <label>📝 Observaciones del Bloque 4</label>
+        <textarea id="i-obs4" rows="3" oninput="schedSave_I()"></textarea>
+      </div>
+    </div>
+
+    <!-- I7: Evaluación -->
+    <div class="step" id="i-step7">
+      <div class="ins-tag">📊 Evaluación</div>
+      <div class="step-heading">Rúbrica de valoración — S6+7</div>
+      <div class="card card-ins">
+        <div class="tbl-wrap">
+          <table>
+            <tr><th style="width:30%">Criterio</th><th>Básico (60-69)</th><th>Satisfactorio (70-84)</th><th>Destacado (85-100)</th></tr>
+            <tr>
+              <td><strong>Canva IA</strong></td>
+              <td>Crea una pieza con plantilla, sin usar funciones IA</td>
+              <td>Usa Magic Write o generación de imagen IA para su pieza</td>
+              <td>Combina Magic Write + imagen IA + ajustes propios con propósito claro</td>
+            </tr>
+            <tr>
+              <td><strong>Gamma</strong></td>
+              <td>Genera la presentación pero no la personaliza</td>
+              <td>Genera y edita al menos 2 slides con contenido propio</td>
+              <td>Ajusta estructura, tono y visual; puede explicar cuándo usar Gamma vs otras herramientas</td>
+            </tr>
+            <tr>
+              <td><strong>Transcripción + resumen</strong></td>
+              <td>Transcribe el audio pero no lo procesa con IA</td>
+              <td>Transcribe + pide resumen al LLM + documenta el resultado</td>
+              <td>Transcribe + resume + propone un uso concreto de este flujo en su vida/trabajo</td>
+            </tr>
+            <tr>
+              <td><strong>Flujo de trabajo</strong></td>
+              <td>Diseña 2 pasos del flujo sin resultado claro</td>
+              <td>Diseña flujo de 3-4 pasos con entrada y resultado definidos</td>
+              <td>Flujo completo, presentado al grupo, con estimación de tiempo ahorrado y posible mejora recibida</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div class="card card-amber">
+        <h2>✍️ Registro de evaluación</h2>
+        <div class="form-group">
+          <label>Observaciones generales del grupo:</label>
+          <textarea id="i-eval-obs" rows="4" oninput="schedSave_I()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Aprendices que requieren seguimiento:</label>
+          <textarea id="i-eval-seguimiento" rows="3" oninput="schedSave_I()"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Flujos más destacados (para mencionar en S8):</label>
+          <textarea id="i-eval-flujos" rows="3" oninput="schedSave_I()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- I8: Cierre -->
+    <div class="step" id="i-step8">
+      <div class="ins-tag">🏁 Cierre</div>
+      <div class="step-heading">Cierre y conexión con S8 — Miniproyecto</div>
+      <div class="card card-teal">
+        <h2>🔗 Puente hacia el Miniproyecto</h2>
+        <p>Al cerrar S6+7, siembra la expectativa para S8:</p>
+        <div class="nota-box nota-info">
+          <span class="nota-icon">💬</span>
+          <span><em>"En la próxima y última sesión, van a integrar todo lo que aprendieron en este curso — ICFR, NotebookLM, Canva, Gamma, Whisper, flujos de trabajo — en un miniproyecto personal. No hay respuesta correcta o incorrecta: lo que importa es que resuelva un problema real tuyo. Vayan pensando en ese problema."</em></span>
+        </div>
+      </div>
+      <div class="card card-ins">
+        <h2>📋 Lista de cierre</h2>
+        <ul class="check-list">
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Todos tienen una pieza visual en Canva</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Todos generaron una presentación en Gamma</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Todos transcribieron un audio y lo procesaron</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Todos diseñaron su flujo de trabajo</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Se recolectó retroalimentación del grupo</span></li>
+          <li><input type="checkbox" onchange="schedSave_I()"> <span>Se compartió la idea del Miniproyecto para S8</span></li>
+        </ul>
+      </div>
+      <div class="form-group">
+        <label>📝 Reflexión final del instructor:</label>
+        <textarea id="i-reflexion-final" rows="5" oninput="schedSave_I()"></textarea>
+      </div>
+    </div>
+
+    <!-- I9: Descarga -->
+    <div class="step" id="i-step9">
+      <div class="card card-ins" style="text-align:center;padding:28px">
+        <div style="font-size:48px;margin-bottom:8px">🗂</div>
+        <div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:800;color:var(--tag-ins);margin-bottom:16px">Guía del Instructor completada</div>
+        <button class="btn btn-primary" onclick="generarPDF_I()" style="background:var(--tag-ins)">⬇️ Descargar Guía como PDF</button>
+      </div>
+    </div>
+
+  </div><!-- /steps instructor -->
+
+  <div class="nav-bar">
+    <button class="btn btn-secondary" id="i-btnPrev" onclick="changeStep('i',-1)" disabled>← Anterior</button>
+    <button class="btn btn-secondary btn-sm" onclick="openResetModal('i')">🔄 Reiniciar</button>
+    <button class="btn btn-primary"   id="i-btnNext" onclick="changeStep('i',1)">Siguiente →</button>
+  </div>
+</div><!-- /panel-instructor -->
+
+<!-- MODAL RESET -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-box">
+    <h3>⚠️ Reiniciar todo</h3>
+    <p id="resetModalMsg">¿Seguro que deseas borrar todos los campos?</p>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeResetModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="doReset()">Sí, reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY_A = 'manual-s67-aprendiz';
+const SAVE_KEY_I = 'manual-s67-instructor';
+const TOTAL_A = 11;
+const TOTAL_I = 9;
+
+let currentA = 1, currentI = 1;
+let activeTab = 'aprendiz';
+let saveTimeoutA = null, saveTimeoutI = null;
+let resetTarget = null;
+
+// QUIZ
+let quizAnswers = {};
+function checkQuiz(qname, chosen, correct) {
+  quizAnswers[qname] = chosen;
+  const fb = document.getElementById('fb-' + qname);
+  if (chosen === correct) {
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = '✅ ¡Correcto!';
+  } else {
+    fb.className = 'quiz-feedback wrong';
+    fb.textContent = '❌ Intenta recordarlo — el instructor dará la pista.';
+  }
+  const total = 5;
+  const correct_count = Object.values(quizAnswers).filter((v, i) => {
+    const keys = ['q1','q2','q3','q4','q5'];
+    const answers = {q1:'b',q2:'b',q3:'c',q4:'b',q5:'c'};
+    return v === answers[Object.keys(quizAnswers)[Object.keys(quizAnswers).indexOf(Object.keys(quizAnswers)[i])]];
+  }).length;
+  const answered = Object.keys(quizAnswers).length;
+  const scoreEl = document.getElementById('quiz-score');
+  if (scoreEl) {
+    const rights = ['q1','q2','q3','q4','q5'].filter(k => quizAnswers[k] && quizAnswers[k] === {q1:'b',q2:'b',q3:'c',q4:'b',q5:'c'}[k]).length;
+    scoreEl.textContent = answered === total
+      ? `Puntaje: ${rights} / ${total} ✓`
+      : `Respondidas: ${answered} / ${total}`;
+  }
+  schedSave();
+}
+
+// TABS
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i===0&&tab==='aprendiz')||(i===1&&tab==='instructor'));
+    b.setAttribute('aria-selected', b.classList.contains('active'));
+  });
+  document.getElementById('panel-aprendiz').classList.toggle('active', tab==='aprendiz');
+  document.getElementById('panel-instructor').classList.toggle('active', tab==='instructor');
+}
+
+// STEPS INDICATOR
+function buildSI(prefix, total, current) {
+  const el = document.getElementById(prefix + '-si');
+  el.innerHTML = '';
+  for (let i = 1; i <= total; i++) {
+    const d = document.createElement('button');
+    d.className = 'si-dot' + (i===current?' active':(i<current?' visited':''));
+    d.textContent = i;
+    d.setAttribute('aria-label', 'Ir al paso ' + i);
+    const ci = i;
+    d.onclick = () => jumpStep(prefix, ci);
+    el.appendChild(d);
+  }
+}
+
+function jumpStep(prefix, n) {
+  const cur = prefix==='a' ? currentA : currentI;
+  document.getElementById(prefix+'-step'+cur).classList.remove('active');
+  if (prefix==='a') currentA=n; else currentI=n;
+  document.getElementById(prefix+'-step'+n).classList.add('active');
+  updateNav(prefix);
+}
+
+// NAVIGATION
+function changeStep(prefix, dir) {
+  const total = prefix==='a' ? TOTAL_A : TOTAL_I;
+  const cur   = prefix==='a' ? currentA : currentI;
+  const next  = cur + dir;
+  if (next < 1 || next > total) return;
+  document.getElementById(prefix+'-step'+cur).classList.remove('active');
+  if (prefix==='a') currentA=next; else currentI=next;
+  document.getElementById(prefix+'-step'+next).classList.add('active');
+  updateNav(prefix);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function updateNav(prefix) {
+  const total = prefix==='a' ? TOTAL_A : TOTAL_I;
+  const cur   = prefix==='a' ? currentA : currentI;
+  const btnP  = document.getElementById(prefix+'-btnPrev');
+  const btnN  = document.getElementById(prefix+'-btnNext');
+  const ctr   = document.getElementById(prefix+'-counter');
+  const prog  = document.getElementById(prefix+'-progress');
+  btnP.disabled = cur===1;
+  btnN.disabled = cur===total;
+  btnN.textContent = cur===total ? '✓ Completado' : 'Siguiente →';
+  ctr.textContent  = 'Paso ' + cur + ' / ' + total;
+  prog.style.width = Math.round((cur/total)*100) + '%';
+  buildSI(prefix, total, cur);
+  if (prefix==='a' && cur===TOTAL_A) {
+    const nombre = (document.getElementById('a-nombre').value||'Aprendiz').trim();
+    document.getElementById('a-nombre-final').textContent = nombre;
+  }
+}
+
+// SAVE
+function collectData(prefix) {
+  const data = { step: prefix==='a' ? currentA : currentI };
+  const root = document.getElementById('panel-'+(prefix==='a'?'aprendiz':'instructor'));
+  root.querySelectorAll('input[type="text"],textarea,select').forEach(el => { if(el.id) data[el.id]=el.value; });
+  root.querySelectorAll('input[type="checkbox"]').forEach(el => { if(el.id) data[el.id]=el.checked; });
+  root.querySelectorAll('input[type="radio"]').forEach(el => { if(el.name&&el.checked) data['__radio__'+el.name]=el.value; });
+  if (prefix==='a') data['__quiz__'] = JSON.stringify(quizAnswers);
+  return data;
+}
+
+function restoreData(prefix, data) {
+  const root = document.getElementById('panel-'+(prefix==='a'?'aprendiz':'instructor'));
+  root.querySelectorAll('input[type="text"],textarea,select').forEach(el => { if(el.id&&data[el.id]!==undefined) el.value=data[el.id]; });
+  root.querySelectorAll('input[type="checkbox"]').forEach(el => { if(el.id&&data[el.id]!==undefined) el.checked=data[el.id]; });
+  root.querySelectorAll('input[type="radio"]').forEach(el => { const k='__radio__'+el.name; if(data[k]!==undefined) el.checked=el.value===data[k]; });
+  if (prefix==='a' && data['__quiz__']) {
+    try {
+      quizAnswers = JSON.parse(data['__quiz__']);
+      const ans = {q1:'b',q2:'b',q3:'c',q4:'b',q5:'c'};
+      Object.keys(quizAnswers).forEach(q => checkQuiz(q, quizAnswers[q], ans[q]));
+    } catch(e) {}
+  }
+}
+
+function setSaveStatus(prefix, state) {
+  const dot = document.getElementById(prefix+'-save-dot');
+  const txt = document.getElementById(prefix+'-save-txt');
+  if (!dot||!txt) return;
+  dot.className = 'save-dot ' + state;
+  txt.textContent = state==='saving'?'Guardando…':state==='saved'?'Guardado ✓':'Sin cambios';
+}
+
+function saveNow(prefix) {
+  const key = prefix==='a' ? SAVE_KEY_A : SAVE_KEY_I;
+  setSaveStatus(prefix,'saving');
+  try { localStorage.setItem(key, JSON.stringify(collectData(prefix))); setSaveStatus(prefix,'saved'); }
+  catch(e) { setSaveStatus(prefix,''); }
+}
+
+function schedSave()   { clearTimeout(saveTimeoutA); setSaveStatus('a','saving'); saveTimeoutA=setTimeout(()=>saveNow('a'),800); }
+function schedSave_I() { clearTimeout(saveTimeoutI); setSaveStatus('i','saving'); saveTimeoutI=setTimeout(()=>saveNow('i'),800); }
+
+// RESET
+function openResetModal(prefix) {
+  resetTarget = prefix;
+  document.getElementById('resetModalMsg').textContent =
+    prefix==='a'
+      ? '¿Seguro que deseas borrar todos los campos del Manual del Aprendiz?'
+      : '¿Seguro que deseas borrar todos los campos de la Guía del Instructor?';
+  document.getElementById('resetModal').classList.add('open');
+}
+function closeResetModal() { document.getElementById('resetModal').classList.remove('open'); resetTarget=null; }
+function doReset() {
+  const prefix = resetTarget;
+  closeResetModal();
+  if (!prefix) return;
+  const key = prefix==='a' ? SAVE_KEY_A : SAVE_KEY_I;
+  const cur = prefix==='a' ? currentA : currentI;
+  const panelId = 'panel-'+(prefix==='a'?'aprendiz':'instructor');
+  try { localStorage.removeItem(key); } catch(e){}
+  const root = document.getElementById(panelId);
+  root.querySelectorAll('input[type="text"],textarea').forEach(el=>el.value='');
+  root.querySelectorAll('select').forEach(el=>el.selectedIndex=0);
+  root.querySelectorAll('input[type="checkbox"]').forEach(el=>el.checked=false);
+  root.querySelectorAll('input[type="radio"]').forEach(el=>el.checked=false);
+  root.querySelectorAll('.quiz-feedback').forEach(el=>{ el.className='quiz-feedback'; el.textContent=''; });
+  if (prefix==='a') {
+    quizAnswers={};
+    const sc=document.getElementById('quiz-score');
+    if(sc) sc.textContent='Responde para ver tu puntaje';
+  }
+  document.getElementById(prefix+'-step'+cur).classList.remove('active');
+  if (prefix==='a') currentA=1; else currentI=1;
+  document.getElementById(prefix+'-step1').classList.add('active');
+  updateNav(prefix);
+  setSaveStatus(prefix,'');
+}
+
+// PDF APRENDIZ
+async function generarPDF_A() {
+  const btn = document.querySelector('button[onclick="generarPDF_A()"]');
+  if(btn){btn.textContent='⏳ Preparando PDF…';btn.disabled=true;}
+  try {
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+    const W=210,M=18,CW=W-M*2;
+    let y=20;
+    const addPage=()=>{doc.addPage();y=20;};
+    const chk=()=>{if(y>265)addPage();};
+    const hdr=(txt,r,g,b)=>{chk();doc.setFillColor(r,g,b);doc.rect(M,y,CW,8,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(txt,M+4,y+5.5);doc.setTextColor(30,46,46);y+=11;};
+    const sub=(txt)=>{chk();doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(0,108,108);doc.text(txt,M,y);y+=6;};
+    const body=(txt)=>{if(!txt||!txt.trim())return;chk();doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(60,80,80);doc.splitTextToSize(txt,CW).forEach(l=>{chk();doc.text(l,M,y);y+=5;});y+=2;};
+
+    const nombre=(document.getElementById('a-nombre').value||'Aprendiz').trim();
+    const perfil=document.getElementById('a-perfil').value||'(no especificado)';
+    const fecha=document.getElementById('a-fecha').value||'(no especificada)';
+
+    doc.setFillColor(0,108,108);doc.rect(0,0,210,60,'F');
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');
+    doc.setFontSize(18);doc.text('Manual del Aprendiz',W/2,22,{align:'center'});
+    doc.setFontSize(13);doc.text('Sesión 6+7 · IA Multimodal',W/2,32,{align:'center'});
+    doc.setFontSize(10);doc.text('Curso 21730210 · Fundamentos de IA',W/2,41,{align:'center'});
+    doc.text('SENA · Regional Antioquia · CDMC Itagüí',W/2,48,{align:'center'});
+    doc.setTextColor(30,46,46);y=72;
+    sub('Aprendiz:');body(nombre);sub('Perfil:');body(perfil);sub('Fecha:');body(fecha);
+
+    hdr('BLOQUE 1 — Quiz y demo',0,108,108);
+    sub('¿Qué me sorprendió de la demo de IA con imagen?');body(document.getElementById('a-demo-sorpresa').value);
+    sub('¿Para qué usaría esta capacidad?');body(document.getElementById('a-demo-uso').value);
+
+    hdr('BLOQUE 2 — Canva IA',176,125,26);
+    sub('Tipo de diseño:');body(document.getElementById('a-canva-tipo').value);
+    sub('Texto pedido a Magic Write:');body(document.getElementById('a-canva-magicwrite').value);
+    sub('Uso de imagen IA:');body(document.getElementById('a-canva-imagen').value);
+
+    hdr('BLOQUE 2 — Gamma',91,61,166);
+    sub('Tema de la presentación:');body(document.getElementById('a-gamma-tema').value);
+    sub('Slides generados:');body(document.getElementById('a-gamma-slides').value);
+    sub('Cambios realizados:');body(document.getElementById('a-gamma-cambios').value);
+    sub('Comparativa Canva/Gamma/PPT:');body(document.getElementById('a-gamma-comparativa').value);
+
+    hdr('BLOQUE 3 — FreeWhisper',0,108,108);
+    sub('Tema de la grabación:');body(document.getElementById('a-whisper-tema').value);
+    sub('Resumen generado por IA:');body(document.getElementById('a-whisper-resumen').value);
+    sub('Uso regular:');body(document.getElementById('a-whisper-uso').value);
+
+    hdr('BLOQUE 3 — Audio Overview',91,61,166);
+    sub('Tema:');body(document.getElementById('a-audio-tema').value);
+    sub('Preferencia de tono:');body(document.getElementById('a-audio-tono').value);
+    sub('Usos éticos — Sí:');body(document.getElementById('a-etica-si').value);
+    sub('Usos éticos — No:');body(document.getElementById('a-etica-no').value);
+
+    hdr('BLOQUE 4 — Mi flujo de trabajo',176,125,26);
+    sub('Problema:');body(document.getElementById('a-flujo-problema').value);
+    sub('Resultado esperado:');body(document.getElementById('a-flujo-resultado').value);
+    for(let i=1;i<=4;i++){const v=document.getElementById('a-f'+i).value;if(v){sub('Paso '+i+':');body(v);}}
+    sub('Feedback del grupo:');body(document.getElementById('a-pres-feedback').value);
+
+    hdr('PRÓXIMOS PASOS',0,108,108);
+    sub('Esta semana:');body(document.getElementById('a-next1').value);
+    sub('Este mes:');body(document.getElementById('a-next2').value);
+    sub('A largo plazo:');body(document.getElementById('a-next3').value);
+    sub('Idea para el Miniproyecto:');body(document.getElementById('a-mini-idea').value);
+
+    const pdfBlob=doc.output('blob');
+    const safe=nombre.replace(/[^a-zA-Z0-9_\-]/g,'_');
+    const filename='Manual_S67_Aprendiz_'+safe+'.pdf';
+    let saved=false;
+    try {
+      if(typeof claude!=='undefined'&&claude.use){
+        const dl=await claude.use('downloads');
+        if(dl){await dl.save({filename,data:pdfBlob});saved=true;}
+      }
+    } catch(e){}
+    if(!saved){
+      const url=URL.createObjectURL(pdfBlob);
+      const a=document.createElement('a');a.href=url;a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    }
+    if(btn){btn.textContent='✅ ¡PDF descargado!';setTimeout(()=>{btn.textContent='⬇️ Descargar mi manual como PDF';btn.disabled=false;},3000);}
+  } catch(e){console.error('PDF error',e);if(btn){btn.textContent='⬇️ Descargar mi manual como PDF';btn.disabled=false;}}
+}
+
+// PDF INSTRUCTOR
+async function generarPDF_I() {
+  const btn=document.querySelector('button[onclick="generarPDF_I()"]');
+  if(btn){btn.textContent='⏳ Preparando PDF…';btn.disabled=true;}
+  try {
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+    const W=210,M=18,CW=W-M*2;
+    let y=20;
+    const addPage=()=>{doc.addPage();y=20;};
+    const chk=()=>{if(y>265)addPage();};
+    const hdr=(txt)=>{chk();doc.setFillColor(26,82,118);doc.rect(M,y,CW,8,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(txt,M+4,y+5.5);doc.setTextColor(30,46,46);y+=11;};
+    const sub=(txt)=>{chk();doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(26,82,118);doc.text(txt,M,y);y+=6;};
+    const body=(txt)=>{if(!txt||!txt.trim())return;chk();doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(60,80,80);doc.splitTextToSize(txt,CW).forEach(l=>{chk();doc.text(l,M,y);y+=5;});y+=2;};
+
+    doc.setFillColor(26,82,118);doc.rect(0,0,210,60,'F');
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');
+    doc.setFontSize(18);doc.text('Guía del Instructor',W/2,22,{align:'center'});
+    doc.setFontSize(13);doc.text('Sesión 6+7 · IA Multimodal · 270 min',W/2,32,{align:'center'});
+    doc.setFontSize(10);doc.text('Curso 21730210 · SENA · Regional Antioquia · CDMC Itagüí',W/2,41,{align:'center'});
+    doc.setTextColor(30,46,46);y=72;
+
+    hdr('Notas previas');body(document.getElementById('i-notas-prev').value||'(sin completar)');
+    hdr('Bloque 1 — Observaciones');body(document.getElementById('i-obs1').value||'(sin completar)');
+    hdr('Bloque 2 — Observaciones');body(document.getElementById('i-obs2').value||'(sin completar)');
+    hdr('Bloque 3 — Observaciones');body(document.getElementById('i-obs3').value||'(sin completar)');
+    hdr('Bloque 4 — Observaciones');body(document.getElementById('i-obs4').value||'(sin completar)');
+    hdr('Evaluación');
+    sub('Observaciones generales:');body(document.getElementById('i-eval-obs').value);
+    sub('Seguimiento:');body(document.getElementById('i-eval-seguimiento').value);
+    sub('Flujos destacados:');body(document.getElementById('i-eval-flujos').value);
+    hdr('Reflexión final');body(document.getElementById('i-reflexion-final').value||'(sin completar)');
+
+    const pdfBlob=doc.output('blob');
+    const filename='Guia_Instructor_S67.pdf';
+    let saved=false;
+    try {
+      if(typeof claude!=='undefined'&&claude.use){
+        const dl=await claude.use('downloads');
+        if(dl){await dl.save({filename,data:pdfBlob});saved=true;}
+      }
+    } catch(e){}
+    if(!saved){
+      const url=URL.createObjectURL(pdfBlob);
+      const a=document.createElement('a');a.href=url;a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    }
+    if(btn){btn.textContent='✅ ¡PDF descargado!';setTimeout(()=>{btn.textContent='⬇️ Descargar Guía como PDF';btn.disabled=false;},3000);}
+  } catch(e){console.error('PDF error',e);if(btn){btn.textContent='⬇️ Descargar Guía como PDF';btn.disabled=false;}}
+}
+
+// INIT
+(function init(){
+  try{const raw=localStorage.getItem(SAVE_KEY_A);if(raw){const d=JSON.parse(raw);restoreData('a',d);if(d.step&&d.step>1){document.getElementById('a-step1').classList.remove('active');currentA=d.step;document.getElementById('a-step'+currentA).classList.add('active');}}}catch(e){}
+  try{const raw=localStorage.getItem(SAVE_KEY_I);if(raw){const d=JSON.parse(raw);restoreData('i',d);if(d.step&&d.step>1){document.getElementById('i-step1').classList.remove('active');currentI=d.step;document.getElementById('i-step'+currentI).classList.add('active');}}}catch(e){}
+  updateNav('a');
+  updateNav('i');
+})();
+</script>
+
+</body></html>
